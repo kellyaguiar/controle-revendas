@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle de Revendas</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#202436;--muted:#70778b;--line:#e7e9f0;--primary:#6657d9;--green:#16845b;--red:#c44848;--amber:#a66a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:#252442;color:white;padding:22px max(18px,calc((100% - 1120px)/2));}
+header h1{margin:0;font-size:23px}header p{margin:4px 0 0;color:#d4d2ec}
+main{max-width:1120px;margin:22px auto;padding:0 16px 40px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 2px 8px #1b204008}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:24px;margin-top:7px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}
+button,input,select{font:inherit}button{border:0;border-radius:9px;padding:10px 14px;background:var(--primary);color:#fff;cursor:pointer;font-weight:600}
+button.secondary{background:#eeedfb;color:#4c42a9}button.ghost{background:#f1f2f6;color:#454b5d}button.danger{background:#fbeaea;color:var(--red)}
+input,select{width:100%;padding:10px 11px;border:1px solid #dfe2eb;border-radius:9px;background:white;color:var(--ink)}
+label{display:block;font-size:13px;color:#555d70;font-weight:600;margin-bottom:5px}.field{margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}
+.tabs{display:flex;gap:7px;border-bottom:1px solid var(--line);margin-bottom:14px}.tab{background:transparent;color:var(--muted);border-radius:8px 8px 0 0}.tab.active{background:#eeedfb;color:#4c42a9}
+.hidden{display:none!important}.list{display:grid;gap:9px}.item{border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;justify-content:space-between;gap:12px;align-items:center}.item h3{margin:0 0 3px;font-size:15px}.meta{color:var(--muted);font-size:13px}.amount{font-weight:750;font-size:17px;text-align:right}.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:7px}
+.badge{font-size:11px;font-weight:700;padding:4px 8px;border-radius:99px;display:inline-block}.paid{background:#e4f5ed;color:var(--green)}.pending{background:#fff3dc;color:var(--amber)}.late{background:#fde8e8;color:var(--red)}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed #d8dce6;border-radius:12px}
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.monthbar h2{font-size:18px;margin:0}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dow,.day{min-height:83px;border:1px solid var(--line);border-radius:9px;padding:6px;background:white}.dow{min-height:auto;text-align:center;font-size:12px;color:var(--muted);font-weight:700;background:#f8f8fb}.day.muted{opacity:.45}.day.today{outline:2px solid var(--primary)}.daynum{font-size:12px;font-weight:700}.event{font-size:10px;margin-top:4px;padding:3px 4px;border-radius:5px;background:#fff0d7;color:#82520d;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.event.paid{background:#e4f5ed;color:var(--green)}.event.late{background:#fde8e8;color:var(--red)}
+.modal{position:fixed;inset:0;background:#14172c88;display:grid;place-items:center;padding:16px;z-index:5}.modalbox{background:white;border-radius:16px;padding:20px;width:min(520px,100%);max-height:90vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.modalhead h2{margin:0;font-size:19px}.close{background:#f1f2f6;color:#444;padding:6px 10px}
+.note{font-size:12px;color:var(--muted);margin-top:4px}.sectiontitle{display:flex;align-items:center;justify-content:space-between;gap:10px}.sectiontitle h2{font-size:18px;margin:0}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.full{grid-column:auto}.item{align-items:flex-start;flex-direction:column}.amount{text-align:left}.actions{justify-content:flex-start}.day{min-height:65px;padding:4px}.event{font-size:9px}}
+</style>
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#252442">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Revendas">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+</head>
+<body>
+<header><h1>Controle de Revendas</h1><p>Vendas, vencimentos e recebimentos em um só lugar</p></header>
+<main>
+<section class="stats">
+ <div class="card stat"><small>Total a receber</small><strong id="totalPending">R$ 0,00</strong></div>
+ <div class="card stat"><small>Em atraso</small><strong id="totalLate">R$ 0,00</strong></div>
+ <div class="card stat"><small>Recebido</small><strong id="totalPaid">R$ 0,00</strong></div>
+ <div class="card stat"><small>Clientes pendentes</small><strong id="pendingCustomers">0</strong></div>
+</section>
+<div class="toolbar">
+ <button id="newSale">+ Nova venda</button>
+ <button class="secondary" id="newCustomer">+ Cadastrar cliente</button>
+ <input id="search" placeholder="Buscar cliente ou produto..." style="max-width:260px">
+</div>
+<section class="panel">
+ <div class="tabs">
+  <button class="tab active" data-tab="list">Cobranças</button>
+  <button class="tab" data-tab="calendar">Calendário</button>
+  <button class="tab" data-tab="history">Histórico pago</button>
+  <button class="tab" data-tab="customers">Clientes</button>
+ </div>
+ <div id="listView">
+  <div class="toolbar" style="margin-top:0">
+   <select id="statusFilter" style="max-width:190px"><option value="all">Todos os status</option><option value="pending">Pendentes</option><option value="late">Atrasados</option><option value="paid">Pagos</option></select>
+   <select id="sortFilter" style="max-width:190px"><option value="date">Ordenar por vencimento</option><option value="name">Ordenar por cliente</option></select>
+  </div>
+  <div id="charges" class="list"></div>
+ </div>
+ <div id="calendarView" class="hidden">
+  <div class="monthbar"><button class="ghost" id="prevMonth">‹</button><h2 id="monthLabel"></h2><button class="ghost" id="nextMonth">›</button></div>
+  <div class="calendar" id="calendar"></div>
+  <p class="note">Selecione um vencimento na lista para registrar o pagamento.</p>
+ </div>
+ <div id="historyView" class="hidden"><div id="history" class="list"></div></div>
+ <div id="customersView" class="hidden"><div id="customers" class="list"></div></div>
+</section>
+<p class="note">Seus dados ficam salvos neste navegador/dispositivo. Faça uma cópia de segurança periodicamente usando a opção Exportar dados.</p>
+<div class="toolbar"><button class="ghost" id="export">Exportar dados</button><button class="ghost" id="importBtn">Importar dados</button><input type="file" id="importFile" accept="application/json" class="hidden"></div>
+</main>
+
+<div class="modal hidden" id="saleModal"><div class="modalbox">
+ <div class="modalhead"><h2>Registrar venda</h2><button class="close" data-close="saleModal">✕</button></div>
+ <form id="saleForm">
+  <div class="field"><label>Cliente</label><select id="saleCustomer" required></select></div>
+  <div class="field"><label>Produto / descrição</label><input id="product" required placeholder="Ex.: conjunto, bolsa, perfume..."></div>
+  <div class="grid">
+   <div class="field"><label>Quantidade de itens</label><input id="itemCount" type="number" min="1" value="1" required></div>
+   <div class="field"><label>Valor total (R$)</label><input id="saleAmount" type="number" min="0.01" step="0.01" required></div>
+  </div>
+  <div class="field"><label>Forma de pagamento</label><select id="paymentType"><option value="cash">À vista</option><option value="credit">A prazo</option></select></div>
+  <div class="field hidden" id="installmentsField"><label>Quantidade de parcelas</label><select id="installments"><option value="1">1 parcela</option><option value="2">2 parcelas</option></select></div>
+  <div id="dueFields"></div>
+  <p class="note" id="ruleHint">Até R$ 400,00: à vista ou a prazo, conforme combinado.</p>
+  <div class="toolbar"><button type="submit">Salvar venda</button><button type="button" class="ghost" data-close="saleModal">Cancelar</button></div>
+ </form>
+</div></div>
+
+<div class="modal hidden" id="paymentModal"><div class="modalbox">
+ <div class="modalhead"><h2>Registrar recebimento</h2><button class="close" data-close="paymentModal">✕</button></div>
+ <div id="paymentInfo"></div>
+ <form id="paymentForm">
+  <input type="hidden" id="paymentChargeId">
+  <div class="field"><label>Valor recebido (R$)</label><input id="paymentAmount" type="number" min="0.01" step="0.01" required></div>
+  <div class="field"><label>Data do recebimento</label><input id="paymentDate" type="date" required></div>
+  <div class="field"><label>Observação (opcional)</label><input id="paymentNote" placeholder="Ex.: Pix, dinheiro..."></div>
+  <button type="submit">Confirmar recebimento</button>
+ </form>
+</div></div>
+
+<div class="modal hidden" id="customerModal"><div class="modalbox">
+ <div class="modalhead"><h2>Cadastrar cliente</h2><button class="close" data-close="customerModal">✕</button></div>
+ <form id="customerForm"><div class="field"><label>Nome</label><input id="customerName" required></div><div class="field"><label>Telefone (opcional)</label><input id="customerPhone" placeholder="(00) 00000-0000"></div><button type="submit">Salvar cliente</button></form>
+</div></div>
+<script>
+const $=s=>document.querySelector(s), money=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), today=()=>new Date().toISOString().slice(0,10);
+let data=JSON.parse(localStorage.getItem('revenda_data')||'{"customers":[],"sales":[],"charges":[]}'), month=new Date();
+const save=()=>{localStorage.setItem('revenda_data',JSON.stringify(data));render()};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const customer=id=>data.customers.find(c=>c.id===id);
+const remaining=c=>Math.max(0,c.amount-c.payments.reduce((s,p)=>s+p.amount,0));
+const status=c=>remaining(c)<=.009?'paid':c.dueDate<today()?'late':'pending';
+const sum=a=>a.reduce((s,x)=>s+x,0);
+function render(){
+ const open=data.charges.filter(c=>remaining(c)>.009),late=open.filter(c=>status(c)==='late');
+ $('#totalPending').textContent=money(sum(open.map(remaining)));$('#totalLate').textContent=money(sum(late.map(remaining)));
+ $('#totalPaid').textContent=money(sum(data.charges.flatMap(c=>c.payments).map(p=>p.amount)));
+ $('#pendingCustomers').textContent=new Set(open.map(c=>c.customerId)).size;
+ const q=$('#search').value.toLowerCase(),f=$('#statusFilter').value;
+ let arr=data.charges.filter(c=>{let s=status(c),name=customer(c.customerId)?.name||'';return (f==='all'||s===f)&&(name+' '+c.product).toLowerCase().includes(q)});
+ if($('#sortFilter').value==='name')arr.sort((a,b)=>(customer(a.customerId)?.name||'').localeCompare(customer(b.customerId)?.name||''));else arr.sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+ $('#charges').innerHTML=arr.length?arr.map(c=>chargeHTML(c)).join(''):'<div class="empty">Nenhuma cobrança encontrada.</div>';
+ const hist=data.charges.filter(c=>remaining(c)<=.009).sort((a,b)=>b.dueDate.localeCompare(a.dueDate));
+ $('#history').innerHTML=hist.length?hist.map(c=>chargeHTML(c)).join(''):'<div class="empty">Ainda não há pagamentos concluídos.</div>';
+ $('#customers').innerHTML=data.customers.length?data.customers.map(c=>{let debts=data.charges.filter(x=>x.customerId===c.id&&remaining(x)>.009);return `<div class="item"><div><h3>${esc(c.name)}</h3><div class="meta">${esc(c.phone||'Sem telefone')} · ${debts.length} cobrança(s) pendente(s)</div></div><div class="amount">${money(sum(debts.map(remaining)))}</div></div>`}).join(''):'<div class="empty">Cadastre a primeira cliente.</div>';
+ renderCalendar();fillCustomers();
+}
+function chargeHTML(c){
+ let s=status(c),cl=s==='paid'?'paid':s==='late'?'late':'pending',label=s==='paid'?'Pago':s==='late'?'Atrasado':'Pendente',paid=c.amount-remaining(c);
+ return `<div class="item"><div style="min-width:0"><h3>${esc(customer(c.customerId)?.name||'Cliente removido')} · ${esc(c.product)}</h3><div class="meta">Vencimento: ${fmt(c.dueDate)} · ${c.installmentLabel||'À vista'}</div><div class="meta">Pago: ${money(paid)} · Falta: ${money(remaining(c))}</div><span class="badge ${cl}">${label}</span></div><div><div class="amount">${money(c.amount)}</div><div class="actions">${s!=='paid'?`<button data-pay="${c.id}">Dar baixa</button>`:''}<button class="ghost" data-detail="${c.id}">Detalhes</button></div></div></div>`;
+}
+function fmt(d){return new Date(d+'T12:00:00').toLocaleDateString('pt-BR')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fillCustomers(){let v=$('#saleCustomer').value;$('#saleCustomer').innerHTML=data.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');if(v)$('#saleCustomer').value=v}
+function renderCalendar(){
+ const y=month.getFullYear(),m=month.getMonth();$('#monthLabel').textContent=month.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+ const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay()),days=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+ let out=days.map(d=>`<div class="dow">${d}</div>`).join('');
+ for(let i=0;i<42;i++){let d=new Date(start);d.setDate(start.getDate()+i);let iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,items=data.charges.filter(c=>c.dueDate===iso&&remaining(c)>.009);
+ out+=`<div class="day ${d.getMonth()!==m?'muted':''} ${iso===today()?'today':''}"><div class="daynum">${d.getDate()}</div>${items.slice(0,3).map(c=>`<div class="event ${status(c)}" title="${esc(customer(c.customerId)?.name||'')}">${esc((customer(c.customerId)?.name||'')+' '+money(remaining(c)))}</div>`).join('')}${items.length>3?`<div class="note">+${items.length-3} mais</div>`:''}</div>`}
+ $('#calendar').innerHTML=out;
+}
+function openModal(id){$('#'+id).classList.remove('hidden')}function closeModal(id){$('#'+id).classList.add('hidden')}
+function updateDueFields(){
+ let n=Number($('#installments').value),amt=Number($('#saleAmount').value||0);
+ $('#dueFields').innerHTML=Array.from({length:n},(_,i)=>`<div class="field"><label>Data de vencimento${n>1?' — parcela '+(i+1):''}</label><input type="date" class="dueDate" required></div>`).join('');
+ document.querySelectorAll('.dueDate').forEach(el=>el.value=today());
+}
+function paymentRule(){
+ let amount=Number($('#saleAmount').value||0),count=Number($('#itemCount').value||1),type=$('#paymentType').value;
+ let restricted=amount>400&&count>1;
+ if(restricted){$('#paymentType').value='cash';$('#paymentType').disabled=true;$('#ruleHint').textContent='Compra com mais de um item e total acima de R$ 400,00: somente à vista.'}
+ else {$('#paymentType').disabled=false;$('#ruleHint').textContent=amount>400?'Produto acima de R$ 400,00: à vista ou até 2 parcelas.':'Até R$ 400,00: à vista ou a prazo, conforme combinado.'}
+ $('#installmentsField').classList.toggle('hidden',$('#paymentType').value!=='credit');
+ $('#dueFields').classList.toggle('hidden',$('#paymentType').value!=='credit');
+ if($('#paymentType').value==='credit')updateDueFields();else $('#dueFields').innerHTML='';
+}
+$('#newSale').onclick=()=>{if(!data.customers.length){alert('Cadastre uma cliente antes de registrar uma venda.');openModal('customerModal');return}$('#saleForm').reset();$('#itemCount').value=1;$('#installments').value=1;fillCustomers();paymentRule();openModal('saleModal')};
+$('#newCustomer').onclick=()=>openModal('customerModal');
+$('#saleAmount').oninput=paymentRule;$('#itemCount').oninput=paymentRule;$('#paymentType').onchange=paymentRule;$('#installments').onchange=updateDueFields;
+$('#customerForm').onsubmit=e=>{e.preventDefault();data.customers.push({id:uid(),name:$('#customerName').value.trim(),phone:$('#customerPhone').value.trim()});$('#customerForm').reset();closeModal('customerModal');save()};
+$('#saleForm').onsubmit=e=>{
+ e.preventDefault();let amount=Number($('#saleAmount').value),count=Number($('#itemCount').value),type=$('#paymentType').value;
+ if(amount>400&&count>1&&type!=='cash'){alert('Vendas com mais de um item e total acima de R$ 400 devem ser à vista.');return}
+ if(amount>400&&count===1&&type==='credit'&&Number($('#installments').value)>2){alert('Acima de R$ 400, o limite é de duas parcelas.');return}
+ let saleId=uid(),n=type==='credit'?Number($('#installments').value):1,dates=[...document.querySelectorAll('.dueDate')].map(x=>x.value);
+ data.sales.push({id:saleId,customerId:$('#saleCustomer').value,product:$('#product').value.trim(),itemCount:count,total:amount,type,createdAt:today()});
+ if(type==='cash'){data.charges.push({id:uid(),saleId,customerId:$('#saleCustomer').value,product:$('#product').value.trim(),amount,dueDate:today(),installmentLabel:'À vista',payments:[{amount,date:today(),note:'Pagamento à vista'}]})}
+ else {for(let i=0;i<n;i++){let value=Math.round((amount/n)*100)/100;if(i===n-1)value=Math.round((amount-sum(Array.from({length:n-1},()=>Math.round((amount/n)*100)/100)))*100)/100;data.charges.push({id:uid(),saleId,customerId:$('#saleCustomer').value,product:$('#product').value.trim(),amount:value,dueDate:dates[i],installmentLabel:n>1?`${i+1}/${n} parcela`:'A prazo',payments:[]})}}
+ closeModal('saleModal');save();
+};
+document.addEventListener('click',e=>{
+ let pay=e.target.closest('[data-pay]')?.dataset.pay,detail=e.target.closest('[data-detail]')?.dataset.detail,close=e.target.closest('[data-close]')?.dataset.close,tab=e.target.closest('[data-tab]')?.dataset.tab;
+ if(close)closeModal(close);
+ if(pay){let c=data.charges.find(x=>x.id===pay);$('#paymentChargeId').value=pay;$('#paymentInfo').innerHTML=`<p><b>${esc(customer(c.customerId)?.name||'')}</b> · ${esc(c.product)}</p><p>Saldo pendente: <b>${money(remaining(c))}</b></p>`;$('#paymentAmount').value=remaining(c).toFixed(2);$('#paymentAmount').max=remaining(c).toFixed(2);$('#paymentDate').value=today();$('#paymentNote').value='';openModal('paymentModal')}
+ if(detail){let c=data.charges.find(x=>x.id===detail);alert(`${customer(c.customerId)?.name||''} — ${c.product}\\nValor: ${money(c.amount)}\\nRecebido: ${money(c.amount-remaining(c))}\\nSaldo: ${money(remaining(c))}\\nVencimento: ${fmt(c.dueDate)}\\n\\nPagamentos:\\n${c.payments.map(p=>fmt(p.date)+' — '+money(p.amount)+(p.note?' ('+p.note+')':'')).join('\\n')||'Nenhum pagamento registrado.'}`)}
+ if(tab){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));['list','calendar','history','customers'].forEach(v=>$('#'+v+'View').classList.toggle('hidden',v!==tab))}
+});
+$('#paymentForm').onsubmit=e=>{e.preventDefault();let c=data.charges.find(x=>x.id===$('#paymentChargeId').value),v=Number($('#paymentAmount').value);if(v<=0||v>remaining(c)+.009){alert('Informe um valor válido, até o saldo pendente.');return}c.payments.push({amount:v,date:$('#paymentDate').value,note:$('#paymentNote').value.trim()});closeModal('paymentModal');save()};
+$('#search').oninput=render;$('#statusFilter').onchange=render;$('#sortFilter').onchange=render;
+$('#prevMonth').onclick=()=>{month.setMonth(month.getMonth()-1);renderCalendar()};$('#nextMonth').onclick=()=>{month.setMonth(month.getMonth()+1);renderCalendar()};
+$('#export').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-controle-revendas.json';a.click();URL.revokeObjectURL(a.href)};
+$('#importBtn').onclick=()=>$('#importFile').click();$('#importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.customers)||!Array.isArray(x.charges)||!Array.isArray(x.sales))throw Error();if(confirm('Importar substituirá os dados atuais. Deseja continuar?')){data=x;save()}}catch{alert('Arquivo inválido ou incompatível.')}e.target.value=''};
+render();
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));
+}
+</script>
+
+</body></html>

@@ -1,0 +1,18 @@
+CONTROLE DE REVENDAS — PACOTE PWA
+
+O que contém:
+- index.html: aplicativo
+- manifest.webmanifest: identidade e configuração de instalação
+- sw.js: cache básico para abrir offline depois da primeira visita
+- icons/: ícones Android/iOS
+
+PUBLICAÇÃO:
+1. Publique TODO o conteúdo desta pasta em um host HTTPS (por exemplo, Netlify ou outro serviço de hospedagem estática).
+2. Abra o endereço HTTPS no Android/Chrome e use "Instalar app" ou "Adicionar à tela inicial".
+3. No iPhone, abra o endereço no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".
+
+IMPORTANTE:
+- O aplicativo atual guarda os dados no armazenamento local do navegador/dispositivo.
+- Não há sincronização automática entre aparelhos nem login/contas.
+- Antes de atualizar ou trocar de aparelho, exporte um backup pelo próprio aplicativo.
+- Para uso compartilhado e sincronizado, será necessário adicionar backend e autenticação.
